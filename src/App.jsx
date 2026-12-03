@@ -9,6 +9,8 @@ import WhyChooseUsPage from '@/pages/WhyChooseUsPage';
 import IndustriesPage from '@/pages/IndustriesPage';
 import ContactPage from '@/pages/ContactPage';
 import PricingPage from '@/pages/PricingPage';
+import CaseStudiesPage from '@/pages/CaseStudiesPage';
+import IndependentMedicalPracticeCaseStudyPage from '@/pages/IndependentMedicalPracticeCaseStudyPage';
 import { Toaster } from '@/components/ui/toaster';
 
 function App() {
@@ -24,6 +26,8 @@ function App() {
             <Route path="/why-choose-us" element={<WhyChooseUsPage />} />
             <Route path="/industries" element={<IndustriesPage />} />
             <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/case-studies" element={<CaseStudiesPage />} />
+            <Route path="/case-studies/independent-medical-practice" element={<IndependentMedicalPracticeCaseStudyPage />} />
             <Route path="/contact" element={<ContactPage />} />
           </Routes>
         </main>
