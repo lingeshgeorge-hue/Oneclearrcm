@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, CalendarCheck, ClipboardList, FileCheck, Layers, Mail, Phone, Check, Menu } from 'lucide-react';
-import { phone,tel,email,groups,services,organizations,specialties,models,faqs,founderIntro,problems,process,resources,scopeNotes } from './content.js';
+import { phone,tel,email,groups,services,organizations,specialties,models,faqs,founderIntro,problems,process,resources,scopeNotes,serviceQuestions } from './content.js';
 
 const domain = 'https://oneclearrcm.com';
 const cta = 'Request a consultation';
@@ -86,20 +86,20 @@ function Workflow() {
     <div className="tabs" role="tablist" aria-label="Billing workflow" onKeyDown={onKey}>{workflows.map(([title],i)=><button key={title} type="button" role="tab" id={'tab-'+i} aria-controls="workflow-panel" aria-selected={i===selected} tabIndex={i===selected?0:-1} onClick={()=>setSelected(i)}>{title}</button>)}</div>
     <div role="tabpanel" id="workflow-panel" aria-labelledby={'tab-'+selected} tabIndex={0}>
       <ol className="timeline">{steps.map((step,i)=><li key={step}><span className="step-dot">{i+1}</span><div><strong>{step}</strong><small>{descriptions[i]}</small></div></li>)}</ol>
-      <div className="output"><Check size={18} aria-hidden="true"/><span><strong>Output</strong> {output}</span></div>
+      <div className="output"><Check size={18} aria-hidden="true"/><span><strong>What you receive</strong> {output}</span></div>
     </div>
   </div>;
 }
 function ProblemSelector(){
   const [selected,setSelected] = useState(0);
-  const detail = ([,action,output,slug])=><><p>{action}</p><p><strong>Output</strong> {output}</p><Link href={serviceUrl(slug)}>{serviceName(slug)}</Link><Link href={consult(slug)}>{cta}</Link></>;
+  const detail = ([,action,output,slug])=><><p>{action}</p><p><strong>What you receive</strong> {output}</p><Link href={serviceUrl(slug)}>{serviceName(slug)}</Link><Link href={consult(slug)}>{cta}</Link></>;
   return <><div className="problem-layout"><div className="choice-list">{problems.map(([title],i)=><button key={title} aria-pressed={i===selected} onClick={()=>setSelected(i)}>{title}<Arrow/></button>)}</div><div className="problem-detail" aria-live="polite"><h3>{problems[selected][0]}</h3>{detail(problems[selected])}</div></div><div className="problem-mobile">{problems.map(problem=><details key={problem[0]}><summary>{problem[0]}</summary>{detail(problem)}</details>)}</div></>;
 }
 function ServiceMap(){
   const descriptions=['Prepare patient and payer information before appointments.','Review documentation, charges and claim fields before submission.','Follow up on unpaid claims and reconcile payments.','Define staffing, reporting, enrollment and cleanup projects.'];
   return <div className="service-map">{groups.map((title,i)=>{
     const Icon=icons[i];
-    return <article key={title}><span className="panel-icon"><Icon size={22} aria-hidden="true"/></span><h3>{title}</h3><p>{descriptions[i]}</p><Link href={'/services#group-'+i}>Explore {title.toLowerCase()}</Link></article>;
+    return <article key={title}><span className="panel-icon"><Icon size={22} aria-hidden="true"/></span><h3>{title}</h3><p>{descriptions[i]}</p><Link href={'/services#group-'+i}>View services</Link></article>;
   })}</div>;
 }
 function Process({expanded=false}) {
@@ -110,15 +110,21 @@ function FAQ({items}) {
 }
 const balances = [['0–30 days',42000],['31–60 days',26000],['61–90 days',18000],['91–120 days',9000],['121+ days',5000]];
 const money = value => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(value);
-const total = balances.reduce((sum,[,value])=>sum+value,0);
+const sumBalances = rows => rows.reduce((sum,[,value])=>sum+value,0);
+const total = sumBalances(balances);
+const overdueRows = balances.slice(3);
+const overdue = sumBalances(overdueRows);
+const overduePercent = Math.round(overdue/total*100);
 function Report({full=false}){
   const [older,setOlder] = useState(false);
-  const rows = older?balances.slice(3):balances;
-  const subtotal = rows.reduce((sum,[,value])=>sum+value,0);
+  const rows = older ? overdueRows : balances;
   return <div className="report">
     <p className="badge">Illustrative data only — fictional figures, no client results.</p>
     <div className="report-top"><h3>Outstanding balances</h3><div className="tabs"><button aria-pressed={!older} onClick={()=>setOlder(false)}>All balances</button><button aria-pressed={older} onClick={()=>setOlder(true)}>Over 90 days</button></div></div>
-    <p aria-live="polite"><strong>{older?'Over 90 days subtotal':'Total outstanding'} {money(subtotal)}</strong> · {Math.round(subtotal/total*100)}% of {money(total)}</p>
+    <div aria-live="polite">
+      <p><strong>{older ? 'Over 90 days subtotal' : 'Total outstanding'} {money(older ? overdue : total)}</strong></p>
+      <p>{older ? overduePercent+'% of '+money(total)+' total outstanding' : 'Over 90 days '+money(overdue)+' ('+overduePercent+'%)'}</p>
+    </div>
     <div className="bars" aria-hidden="true">{rows.map(([age,value])=><div key={age}><span>{age}</span><span className="bar-track"><i style={{width:value/total*100+'%'}}/></span><strong>{money(value)}</strong></div>)}</div>
     <Table caption="Outstanding balances by age" headings={['Age','Balance','Share of full balance']} rows={rows.map(([age,value])=>[age,money(value),value/total*100+'%'])}/>
     {full?<><h3>Example follow-up actions</h3><Table headings={['Issue','Next action','Owner role','Follow-up timing']} rows={[
@@ -139,9 +145,9 @@ function Home(){
   </section>
   <Section><h2>Where is work getting stuck?</h2><ProblemSelector/></Section>
   <Section tone="pale"><h2>Support from the first eligibility check to the final payment.</h2><ServiceMap/><Link href="/services" className="button">Compare all services</Link></Section>
-  <Section><h2>Choose the support that fits your team.</h2><div className="editorial-grid">{organizations.map(([id,title,copy])=><article key={id}><h3>{title}</h3><p>{copy}</p><Link href={'/industries#'+id}>Explore support for {title.toLowerCase()}</Link></article>)}</div></Section>
+  <Section><h2>Choose the support that fits your team.</h2><div className="editorial-grid">{organizations.map(([id,title,copy])=><article key={id}><h3>{title}</h3><p>{copy}</p><Link href={'/industries#'+id}>Explore support for {title}</Link></article>)}</div></Section>
   <Section id="workflow" tone="dark"><h2>What happens after you contact us?</h2><Process/><Link href="/why-choose-us">See how we work with your team</Link></Section>
-  <Section tone="pale"><h2>See what your team could review each week.</h2><Report/></Section>
+  <Section tone="pale"><h2>See what your team could review each week.</h2><p>Review outstanding accounts receivable (A/R) by age.</p><Report/></Section>
   <Section><div className="split"><div><h2>Meet OneClearRCM</h2><h3>Chokkalingam D | Founder &amp; CEO</h3><p>{founderIntro}</p><Link href="/about">About OneClearRCM</Link></div><div><h2>Frequently asked questions</h2><FAQ items={faqs.slice(0,5)}/></div></div></Section>
   <Section tone="dark"><h2>Which part of billing needs attention first?</h2><div className="actions"><Link href="/contact" className="button cyan">{cta}</Link><a href={tel} className="button outline">Call {phone}</a></div><p><a href={'mailto:'+email}>{email}</a></p></Section>
   </>;
@@ -149,22 +155,24 @@ function Home(){
 function Services(){
   return <><p>Revenue cycle management (RCM) covers the administrative work behind claims and payment. Explore the tasks and outputs your team could scope with OneClearRCM.</p>
     <nav className="jump" aria-label="Service categories">{groups.map((g,i)=><a key={g} href={'#group-'+i}>{g}</a>)}</nav>
-    {groups.map((g,i)=><section className="subsection" key={g} id={'group-'+i}><h2>{g}</h2><div className="directory">{services.filter(s=>s.group===i).map(s=><article key={s.slug}><h3><a href={serviceUrl(s.slug)}>{s.title}</a></h3><p>{s.problem}</p><p><strong>Output</strong> {s.output}</p><Link href={serviceUrl(s.slug)}>Explore {s.title.toLowerCase()}</Link></article>)}</div></section>)}
+    {groups.map((g,i)=><section className="subsection" key={g} id={'group-'+i}><h2>{g}</h2><div className="directory">{services.filter(s=>s.group===i).map(s=><article key={s.slug}><h3><a href={serviceUrl(s.slug)}>{s.title}</a></h3><p>{s.problem}</p><p><strong>What you receive</strong> {s.output}</p><Link href={serviceUrl(s.slug)}>Learn about {s.title}</Link></article>)}</div></section>)}
   </>;
 }
 function Service({item}){
-  const {slug,title,problem,inputs,steps,output,boundary,group} = item;
-  const related = services.filter(s=>s.group===group&&s.slug!==slug).slice(0,2);
-  return <div className="split"><div><p className="lede">{problem}</p><h2>Inputs after onboarding</h2><p>For {title.toLowerCase()}, we review the materials your team makes available under the agreed access rules. Typical inputs include {inputs.charAt(0).toLowerCase()+inputs.slice(1)}.</p><h2>How the queue is worked</h2><ol>{steps.map(step=><li key={step}>{step}.</li>)}</ol>
+  const {slug,problem,inputs,steps,output,boundary,group} = item;
+  const related = slug === 'ar-cleanup'
+    ? ['ar-follow-up','denial-management'].map(id => services.find(service => service.slug === id))
+    : services.filter(s=>s.group===group&&s.slug!==slug).slice(0,2);
+  return <div className="split"><div><p className="lede">{problem}</p><h2>Inputs after onboarding</h2><p>{inputs}.</p><h2>How the queue is worked</h2><ol>{steps.map(step=><li key={step}>{step}.</li>)}</ol>
   {slug==='denial-management'&&<><h2>Example: missing authorization</h2><p>When a payer cites missing authorization, the reviewer compares the service date and procedure with the approved authorization record. They flag mismatches, check whether the payer permits a correction or requires an appeal, and record the next deadline. Any request for clinical justification goes back to the provider.</p></>}
-  <h2>What to agree during scoping</h2><p>{scopeNotes[slug]}</p><h2>When your team makes the decision</h2><p>{boundary}</p><FAQ items={[[`What can we review during ${title.toLowerCase()}?`,`We can agree on what to include in the following deliverable: ${output.charAt(0).toLowerCase()+output.slice(1)}. During onboarding, identify who reviews open items and how often the queue should be discussed.`]]}/></div>
-  <aside className="aside"><h2>Example deliverable</h2><p>{output}.</p><Link href={consult(slug)} className="button">{cta}</Link>{slug==='ar-cleanup'&&<Link href="/pricing#project">Review project pricing</Link>}<h3>Related services</h3>{related.map(s=><Link key={s.slug} href={serviceUrl(s.slug)}>{s.title}</Link>)}<Link href="/services">All services</Link></aside></div>;
+  <h2>What to agree during scoping</h2><p>{scopeNotes[slug]}</p><h2>When your team makes the decision</h2><p>{boundary}</p><FAQ items={[serviceQuestions[slug]]}/></div>
+  <aside className="aside"><h2>What you receive</h2><p>{output}.</p><Link href={consult(slug)} className="button">{cta}</Link>{slug==='ar-cleanup'&&<Link href="/pricing#project">Review project pricing</Link>}<h3>Related services</h3>{related.map(s=><Link key={s.slug} href={serviceUrl(s.slug)}>{s.title}</Link>)}<Link href="/services">All services</Link></aside></div>;
 }
 function Industries(){
   const [query,setQuery] = useState('');
   const results = specialties.filter(item=>item.join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   return <><div className="editorial-grid">{organizations.map(([id,title,copy])=><article key={id} id={id}><h2>{title}</h2><p>{copy}</p><Link href={serviceUrl(id==='hospitals'?'ar-cleanup':id==='practices'?'eligibility':'dedicated-staffing')}>{id==='hospitals'?'Explore aging backlog support':id==='practices'?'Explore eligibility support':'Explore dedicated staffing'}</Link></article>)}</div>
-  <section id="specialties" className="subsection"><h2>Billing workflows by specialty</h2><p>Use these examples to discuss scope and worklists with your team.</p><div className="actions"><label>Search specialties <input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label><button className="button secondary" onClick={()=>setQuery('')}>Reset</button></div><p role="status">{results.length} {results.length===1?'result':'results'}</p><div className="directory">{results.map(([title,question,worklist,slug])=><article key={title}><h3>{title}</h3><p>{question}</p><p><strong>Worklist</strong> {worklist}.</p><Link href={serviceUrl(slug)}>{serviceName(slug)}</Link></article>)}</div><Link href="/contact">Don’t see your specialty? Contact us.</Link></section></>;
+  <section id="specialties" className="subsection"><h2>Billing workflows by specialty</h2><p>Use these examples to discuss scope and worklists with your team.</p><div className="actions"><label>Search specialties <input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label><button className="button secondary" onClick={()=>setQuery('')}>Reset</button></div><p role="status">{results.length} {results.length===1?'result':'results'}</p><div className="directory">{results.length === 0 && <p>No specialties match your search. Try another term or reset the search.</p>}{results.map(([title,question,worklist,slug])=><article key={title}><h3>{title}</h3><p>{question}</p><p><strong>Worklist</strong> {worklist}.</p><Link href={serviceUrl(slug)}>{serviceName(slug)}</Link></article>)}</div><Link href="/contact">Don’t see your specialty? Contact us.</Link></section></>;
 }
 function How(){
   return <><Process expanded/><h2>Who owns the next decision?</h2><Table headings={['Task','OneClearRCM responsibility','Client decision']} rows={[
@@ -192,12 +200,28 @@ function About(){
   return <div className="split"><div><p className="lede">{founderIntro}</p><h2>Chokkalingam D | Founder &amp; CEO</h2><p>The company focuses on practical billing workflows, clear ownership and communication. For India-based delivery, OneClearRCM and the client agree on work queues, coordination hours, access requirements and escalation contacts during onboarding.</p><FAQ items={[faqs[6]]}/></div><aside className="aside"><h2>Work with OneClearRCM</h2><Link href="/why-choose-us">How we work</Link><Link href="/data-handling">Data handling before onboarding</Link><Link href="/contact">{cta}</Link></aside></div>;
 }
 function Contact({search}){
+  const [copyStatus, setCopyStatus] = useState('');
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopyStatus('Email address copied.');
+    } catch {
+      setCopyStatus('Copy is unavailable. Use the email address below to copy it manually.');
+    }
+  }
   const params = new URLSearchParams(search);
   const service = serviceName(params.get('service'));
   const model = models.find(m=>m[0]===params.get('model'))?.[1];
   const subject = ['OneClearRCM consultation',service,model].filter(Boolean).join(' | ');
-  return <div className="split"><div className="contact-primary"><div className="contacts"><Contacts/></div><p className="notice">Business inquiries only. Please do not share patient names, claim numbers, medical records or other patient information.</p><p>Share your business contact details and the area you’d like to discuss. We’ll use them to arrange a conversation about scope and next steps.</p><p>Mohali, Punjab, India</p></div>
-    <aside className="aside"><h2>Email your consultation request</h2>{service&&<p><strong>Service</strong> {service}</p>}{model&&<p><strong>Pricing model</strong> {model}</p>}<p>Include your name, organization, business email and the service you’d like to discuss.</p><Link className="button" href={'mailto:'+email+'?subject='+encodeURIComponent(subject)}>Email a consultation request</Link><Link href="/privacy">Read the privacy draft</Link></aside></div>;
+  return <div className="split"><div className="contact-primary"><div className="contacts"><Contacts/></div><p className="notice">Business inquiries only. Please do not share patient names, claim numbers, medical records or other patient information.</p><p>Tell us which billing task needs attention. We’ll discuss the scope, responsibilities and reporting you need.</p><p>Mohali, Punjab, India</p></div>
+    <aside className="aside"><h2>Email your consultation request</h2>{service&&<p><strong>Service</strong> {service}</p>}{model&&<p><strong>Pricing model</strong> {model}</p>}<p>Include your name, organization, business email and the service you’d like to discuss.</p><Link className="button" href={'mailto:'+email+'?subject='+encodeURIComponent(subject)}>Open email app</Link>
+      <p>Review the draft in your email app and send it when you’re ready.</p>
+      <button type="button" className="button secondary" onClick={copyEmail}>Copy email address</button>
+      <p role="status">{copyStatus}</p>
+      <label className="manual-copy">Email address for manual copying
+        <input type="text" readOnly value={email} onFocus={event=>event.currentTarget.select()}/>
+      </label>
+      <Link href="/privacy">Read the privacy draft</Link></aside></div>;
 }
 function DataHandling(){
   return <><p className="lede">This public site accepts business inquiries only. Please keep patient information out of your email and first conversation.</p><h2>Confirm these details before work begins</h2><ul className="spaced">{[
@@ -210,7 +234,7 @@ function DataHandling(){
   ].map(item=><li key={item}>{item}</li>)}</ul><Link href="/contact">Discuss onboarding</Link></>;
 }
 function Policy({terms}){
-  return <div className="prose"><p className="badge">Preview draft · pending owner and legal review</p>{terms?<><h2>Informational use</h2><p>This site provides business information about OneClearRCM Private Limited and examples of administrative billing work. It does not provide patient care advice or guarantee coverage, authorization, reimbursement or collections.</p><h2>Service agreements</h2><p>Any service scope, pricing, access or responsibilities require a separate agreement. Use the public contact options for business inquiries only and do not send patient information.</p></>:<><h2>Business inquiries</h2><p>OneClearRCM Private Limited uses business details you choose to share by phone or email to discuss scope and next steps. This site does not collect submissions through a web form or store inquiry details in the browser.</p><h2>Hosting and email</h2><p>Netlify hosts the website and processes web requests to serve pages. Email links open your email application. Your email provider and the recipient’s email service handle messages you send. Keep patient information out of business inquiries.</p></>}<h2>Contact OneClearRCM</h2><p>Mohali, Punjab, India</p><div className="contacts"><Contacts/></div></div>;
+  return <div className="prose"><p className="badge">Preview draft · pending owner and legal review</p>{terms?<><h2>Informational use</h2><p>This site provides business information about OneClearRCM Private Limited and examples of administrative billing work. It does not provide patient care advice or guarantee coverage, authorization, reimbursement or collections.</p><h2>Service agreements</h2><p>Any service scope, pricing, access or responsibilities require a separate agreement. Use the public contact options for business inquiries only and do not send patient information.</p></>:<><h2>Business inquiries</h2><p>OneClearRCM Private Limited uses business details you choose to share by phone or email to discuss scope and next steps. This site does not collect submissions through a web form or store inquiry details in the browser.</p><h2>Hosting and email</h2><p>Netlify hosts the website and processes web requests to serve pages. Email links open your email application. The copy button copies only our public email address to your device clipboard. Your email provider and the recipient’s email service handle messages you send. Keep patient information out of business inquiries.</p></>}<h2>Contact OneClearRCM</h2><p>Mohali, Punjab, India</p><div className="contacts"><Contacts/></div></div>;
 }
 function Print(){return <button className="button print-button" onClick={()=>window.print()}>Print / Save PDF</button>;}
 const denialItems = ['Review the payer reason.','Check dates and supporting documentation.','Identify missing inputs.','Choose a permitted action.','Assign an owner and follow-up date.','Review recurring causes.'];
@@ -221,7 +245,7 @@ function Checklist({denial}){
   return <><p>{denial?'Use this checklist to review denial work without entering claim or patient information.':'Bring business-level information to the first conversation. Leave out patient details.'}</p><div className="checklist">{items.map((item,i)=><label key={item}><input type="checkbox" checked={checked.includes(i)} onChange={e=>setChecked(e.target.checked?[...checked,i]:checked.filter(id=>id!==i))}/> {item}</label>)}</div><p role="status">{checked.length} of {items.length} checked</p><div className="actions"><button className="button secondary" onClick={()=>setChecked([])}>Reset</button><Print/></div></>;
 }
 function Resources(){
-  return <div className="editorial-grid">{resources.map(([slug,title,copy])=><article key={slug}><h2>{title}</h2><p>{copy}</p><Link href={'/resources/'+slug}>Open {title.toLowerCase()}</Link></article>)}</div>;
+  return <div className="editorial-grid">{resources.map(([slug,title,copy,label])=><article key={slug}><h2>{title}</h2><p>{copy}</p><Link href={'/resources/'+slug}>{label}</Link></article>)}</div>;
 }
 
 const pages = {

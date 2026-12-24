@@ -16,7 +16,7 @@ const records = [
 ['credentialing','Credentialing and enrollment','Incomplete applications and approaching renewals are easier to manage in one queue.','Provider application documents and payer correspondence','Review application completeness|Track payer responses and outstanding documents|Record renewal dates','Enrollment status summary','Providers supply and attest to information when required.'],
 ['reporting','RCM reporting','Billing teams need shared definitions before comparing queue activity.','Available queue data, payer categories and agreed measures','Define measures and reporting intervals|Review movement by payer or queue|Record actions and owners','Agreed performance report and action register','The client signs off on measures and changes in scope.'],
 ['dedicated-staffing','Dedicated RCM staffing','Overflow work needs explicit assignments and handoffs.','Queue volumes, coverage needs and existing quality standards','Define daily assignments and coverage|Agree on quality review and escalation|Record handoffs and unresolved items','Responsibility matrix and quality review plan','The client retains decisions outside delegated responsibilities.'],
-['ar-cleanup','A/R cleanup projects','A finite aging backlog benefits from a defined opening inventory and handback.','Aging export, deadlines, historical actions and approved access','Agree on the opening inventory|Prioritize balances by deadline and status|Classify open items and document the handback','Opening inventory, progress report and handback summary','The client decides how to handle unresolved balances after handback.'],
+['ar-cleanup','A/R cleanup projects','Start with a list of overdue claims. We’ll review payer responses and deadlines, then show your team what was resolved and what still needs action.','Aging export, deadlines, historical actions and approved access','Agree on the opening inventory|Prioritize balances by deadline and status|Classify open items and document the handback','Opening inventory, progress report and handback summary','The client decides how to handle unresolved balances after handback.'],
 ];
 export const services = records.map(([slug,title,problem,inputs,steps,output,boundary], i) => ({slug,title,problem,inputs,steps:steps.split('|'),output,boundary,group:i<3?0:i<6?1:i<10?2:3}));
 export const organizations = [
@@ -67,9 +67,9 @@ export const process = [
 ['Review progress','Review a report and discuss the next actions.','Set the reporting cadence and the escalation contacts during onboarding.'],
 ];
 export const resources = [
-['sample-report','Weekly A/R review','Explore a fictional aging report and a follow-up queue.'],
-['denial-checklist','Review a denied claim','Work through the payer reason, records and next action.'],
-['consultation-guide','Prepare for a consultation','Use a printable checklist to plan the first discussion.'],
+['sample-report','Weekly A/R review','Explore a fictional aging report and a follow-up queue.','View the weekly A/R report'],
+['denial-checklist','Review a denied claim','Work through the payer reason, records and next action.','Open the denial checklist'],
+['consultation-guide','Prepare for a consultation','Use a printable checklist to plan the first discussion.','Prepare for a consultation'],
 ];
 export const scopeNotes = {
   'patient-registration':'Agree on which fields your scheduling staff can correct directly and which items require patient confirmation. For example, separate a missing plan identifier from conflicting payer order so the front desk can route each item to the right person.',
@@ -86,4 +86,20 @@ export const scopeNotes = {
   'reporting':'Specify the reporting period and how reopened items count. Review changes against the opening worklist and use the action register to document who owns questions raised during the discussion.',
   'dedicated-staffing':'Specify which queues should be monitored daily and who handles exceptions during absences. Agree on a quality sample and how feedback reaches both teams before work starts.',
   'ar-cleanup':'Define the opening snapshot and the conditions for adding or removing balances during the project. The handback can group open claims by reason and identify the owner and deadline for each remaining action.',
+};
+export const serviceQuestions = {
+  'patient-registration': ['What happens when insurance details conflict?', 'We flag the discrepancy and route it to the practice for confirmation.'],
+  eligibility: ['Does an eligibility check confirm payment?', 'It shows the coverage and benefits available at the time of the check. Payment depends on how the payer processes the claim.'],
+  'prior-authorization': ['How will we see requests that are still pending?', 'The tracker shows each request’s status and due date so your team can review upcoming appointments.'],
+  'medical-coding': ['Who clarifies gaps in documentation?', 'We document the question and route it to the provider for clarification.'],
+  'charge-entry': ['How do you flag a possible duplicate?', 'We compare encounter and charge records and list the discrepancy for review.'],
+  'medical-billing': ['How is a rejection different from a denial?', 'A clearinghouse can reject a claim before the payer receives it. A denial is a payer decision after review.'],
+  'payment-posting': ['What if a remittance does not match the deposit?', 'We record the discrepancy and flag it for review before closing the batch.'],
+  'ar-follow-up': ['How do you prioritize unpaid claims?', 'We use the age of the balance and applicable deadlines to identify claims that need attention first.'],
+  'denial-management': ['How do you decide between a correction and an appeal?', 'We review the payer’s reason, the original claim and the supporting records. We then check the payer’s rules and deadline before recommending the next action.'],
+  'patient-billing': ['Who handles a disputed balance?', 'We flag the balance and route the dispute to the contact your team designates.'],
+  credentialing: ['Can our team see which applications need documents?', 'The enrollment summary shows where documents are missing and where a payer response is pending.'],
+  reporting: ['Can we review results by payer?', 'We can organize agreed measures by payer or queue when the data supports that breakdown.'],
+  'dedicated-staffing': ['How are exceptions handed back to our team?', 'We agree on escalation contacts, handoff points and who can approve exceptions when setting up coverage.'],
+  'ar-cleanup': ['What happens to claims that remain open?', 'We’ll list the last action, the next deadline and who needs to follow up on each unresolved claim.'],
 };
