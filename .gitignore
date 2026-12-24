@@ -1,2 +1,5 @@
 node_modules/
 .env
+
+# Netlify run artifacts and private uploads
+.netlify/
