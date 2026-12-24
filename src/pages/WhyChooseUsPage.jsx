@@ -193,62 +193,6 @@ const WhyChooseUsPage = () => {
           </div>
         </div>
       </section>
-
-      {/* Testimonials Section */}
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-[#003366] mb-4">
-              What Our Clients Say
-            </h2>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-              Hear from healthcare providers who have transformed their revenue cycle with OneClearRCM.
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                quote: "OneClearRCM transformed our billing process. Our collections increased by 35% in the first year, and their team is incredibly responsive.",
-                author: "Dr. Sarah Johnson",
-                role: "Primary Care Physician"
-              },
-              {
-                quote: "The transparency and reporting are exceptional. We finally have real-time visibility into our revenue cycle and can make informed decisions.",
-                author: "Michael Chen",
-                role: "Practice Administrator"
-              },
-              {
-                quote: "Their denial management expertise has been game-changing. We've seen a 60% reduction in claim denials since partnering with OneClearRCM.",
-                author: "Dr. Emily Martinez",
-                role: "Behavioral Health Specialist"
-              }
-            ].map((testimonial, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="bg-white p-8 rounded-lg shadow-md border border-gray-200"
-              >
-                <div className="text-4xl text-[#0066CC] mb-4">"</div>
-                <p className="text-gray-700 mb-6 leading-relaxed italic">{testimonial.quote}</p>
-                <div>
-                  <div className="font-bold text-[#003366]">{testimonial.author}</div>
-                  <div className="text-sm text-gray-600">{testimonial.role}</div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
     </>
   );
 };
