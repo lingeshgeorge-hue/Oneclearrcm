@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#071e3d"/>
+  <path d="M795 507h95V375h98V245h98V116h78m-35-26 28 27 39-46" stroke="#78e6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <g fill="#78e6ff"><circle cx="890" cy="375" r="7"/><circle cx="988" cy="245" r="7"/><circle cx="1086" cy="116" r="7"/></g>
+  <text x="85" y="160" fill="#78e6ff" font-family="system-ui,sans-serif" font-size="28">OneClearRCM</text>
+  <text x="85" y="275" fill="#fff" font-family="system-ui,sans-serif" font-size="62" font-weight="700">Give every unpaid claim</text>
+  <text x="85" y="350" fill="#fff" font-family="system-ui,sans-serif" font-size="62" font-weight="700">a clear next step.</text>
+  <text x="85" y="444" fill="#dceafb" font-family="system-ui,sans-serif" font-size="28">Medical billing and revenue cycle management</text>
+</svg>
