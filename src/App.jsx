@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
-import { ArrowRight, CalendarCheck, ClipboardList, FileCheck, Layers, Mail, Phone, Check, Menu } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowRight, CalendarCheck, ClipboardList, FileCheck, Layers, Mail, Phone, Check, Menu, MapPin, Globe2, ChevronDown } from 'lucide-react';
 import { phone,tel,email,groups,services,organizations,specialties,models,faqs,founderIntro,problems,process,resources,scopeNotes,serviceQuestions } from './content.js';
+import { ConsultationForm, consultationFormActive, inquirySelection } from './ConsultationForm.jsx';
+export { ConsultationDefinition } from './ConsultationForm.jsx';
 
 const domain = 'https://oneclearrcm.com';
 const cta = 'Request a consultation';
@@ -50,8 +52,8 @@ function Header({path}) {
     <div className="top"><div className="wrap top-inner"><span>Serving U.S. healthcare providers</span><div className="contacts"><Contacts/></div></div></div>
     <div className="wrap nav"><Logo/><button id="menu-button" className="menu-button" onClick={()=>setMenu(!menu)} aria-expanded={menu} aria-controls="site-nav"><Menu size={19}/> Menu</button>
     <nav id="site-nav" aria-label="Main navigation" className={menu?'open':''}>
-      {nav.map(([label,url,children])=>children?<details key={url}><summary className={path.startsWith(url)?'active':''}>{label}</summary><div className="dropdown">{children.map(([text,href])=><a key={href} href={href} aria-current={path===href?'page':undefined}>{text}</a>)}</div></details>:<a key={url} className={path.startsWith(url)?'active':''} aria-current={path===url?'page':undefined} href={url}>{label}</a>)}
-      <a className="mobile-contact" href="/contact">Contact</a><Link href="/contact" className="button">{cta}</Link>
+      {nav.map(([label,url,children])=>children?<details key={url}><summary className={path.startsWith(url)?'active':''}>{label}<ChevronDown size={15} aria-hidden="true"/></summary><div className="dropdown">{children.map(([text,href])=><a key={href} href={href} aria-current={path===href?'page':undefined}>{text}</a>)}</div></details>:<a key={url} className={path.startsWith(url)?'active':''} aria-current={path===url?'page':undefined} href={url}>{label}</a>)}
+      <a className="mobile-contact" href="/contact">Contact</a><Link href={path==='/contact'?'#inquiry':'/contact'} className="button">{cta}</Link>
     </nav></div>
   </header>;
 }
@@ -155,7 +157,7 @@ function Home(){
 function Services(){
   return <><p>Revenue cycle management (RCM) covers the administrative work behind claims and payment. Explore the tasks and outputs your team could scope with OneClearRCM.</p>
     <nav className="jump" aria-label="Service categories">{groups.map((g,i)=><a key={g} href={'#group-'+i}>{g}</a>)}</nav>
-    {groups.map((g,i)=><section className="subsection" key={g} id={'group-'+i}><h2>{g}</h2><div className="directory">{services.filter(s=>s.group===i).map(s=><article key={s.slug}><h3><a href={serviceUrl(s.slug)}>{s.title}</a></h3><p>{s.problem}</p><p><strong>What you receive</strong> {s.output}</p><Link href={serviceUrl(s.slug)}>Learn about {s.title}</Link></article>)}</div></section>)}
+    {groups.map((g,i)=><section className="subsection" key={g} id={'group-'+i}><h2>{g}</h2><div className="directory">{services.filter(s=>s.group===i).map(s=><article key={s.slug}><h3><a href={serviceUrl(s.slug)}>{s.title}</a></h3><p>{s.problem}</p><p><strong>What you receive</strong> {s.output}</p><Link href={serviceUrl(s.slug)}>Explore {s.title}</Link></article>)}</div></section>)}
   </>;
 }
 function Service({item}){
@@ -199,29 +201,84 @@ function Pricing(){
 function About(){
   return <div className="split"><div><p className="lede">{founderIntro}</p><h2>Chokkalingam D | Founder &amp; CEO</h2><p>The company focuses on practical billing workflows, clear ownership and communication. For India-based delivery, OneClearRCM and the client agree on work queues, coordination hours, access requirements and escalation contacts during onboarding.</p><FAQ items={[faqs[6]]}/></div><aside className="aside"><h2>Work with OneClearRCM</h2><Link href="/why-choose-us">How we work</Link><Link href="/data-handling">Data handling before onboarding</Link><Link href="/contact">{cta}</Link></aside></div>;
 }
-function Contact({search}){
+const contactIntro = 'Talk with OneClearRCM about medical billing, denial management, accounts receivable or ongoing support for your revenue cycle.';
+const contactQuestions = [
+  ['Is the initial consultation free?', 'Yes. We discuss service fees separately after we understand your needs.'],
+  ['Can we outsource selected services?', 'Yes. We can scope a specific billing task or work queue.'],
+  faqs[1],
+  ['Can a small practice request a consultation?', 'Yes. We can discuss the size of your practice and the support you need.'],
+  ['Can you start with an aged accounts receivable (A/R) backlog?', faqs[0][1]],
+  faqs[5],
+  faqs[4],
+  ['Should we include patient data?', <>Please share business information only. Read <a href="/data-handling">what to agree before sharing patient information</a>.</>],
+];
+const inquirySteps = ['Submit an inquiry','Initial consultation','Review requirements','Receive a tailored proposal','Onboard if both sides agree'];
+
+function Contact({search,onAccepted}) {
   const [copyStatus, setCopyStatus] = useState('');
+  const [manualCopy, setManualCopy] = useState(false);
+  const {service,model} = inquirySelection(search);
+  const subject = ['OneClearRCM consultation',service?.[1],model?.[1]].filter(Boolean).join(' | ');
+
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(email);
+      setManualCopy(false);
       setCopyStatus('Email address copied.');
     } catch {
-      setCopyStatus('Copy is unavailable. Use the email address below to copy it manually.');
+      setManualCopy(true);
+      setCopyStatus('Select and copy the email address below.');
     }
   }
-  const params = new URLSearchParams(search);
-  const service = serviceName(params.get('service'));
-  const model = models.find(m=>m[0]===params.get('model'))?.[1];
-  const subject = ['OneClearRCM consultation',service,model].filter(Boolean).join(' | ');
-  return <div className="split"><div className="contact-primary"><div className="contacts"><Contacts/></div><p className="notice">Business inquiries only. Please do not share patient names, claim numbers, medical records or other patient information.</p><p>Tell us which billing task needs attention. We’ll discuss the scope, responsibilities and reporting you need.</p><p>Mohali, Punjab, India</p></div>
-    <aside className="aside"><h2>Email your consultation request</h2>{service&&<p><strong>Service</strong> {service}</p>}{model&&<p><strong>Pricing model</strong> {model}</p>}<p>Include your name, organization, business email and the service you’d like to discuss.</p><Link className="button" href={'mailto:'+email+'?subject='+encodeURIComponent(subject)}>Open email app</Link>
-      <p>Review the draft in your email app and send it when you’re ready.</p>
-      <button type="button" className="button secondary" onClick={copyEmail}>Copy email address</button>
-      <p role="status">{copyStatus}</p>
-      <label className="manual-copy">Email address for manual copying
-        <input type="text" readOnly value={email} onFocus={event=>event.currentTarget.select()}/>
-      </label>
-      <Link href="/privacy">Read the privacy draft</Link></aside></div>;
+
+  return <>
+    <div className={'contact-layout'+(consultationFormActive ? ' form-active' : '')}>
+      <div className="contact-primary">
+        <h2>Get in touch</h2>
+        <div className="contacts"><Contacts/></div>
+        <div className="contact-location">
+          <p><MapPin size={17} aria-hidden="true"/> Mohali, Punjab, India</p>
+          <p><Globe2 size={17} aria-hidden="true"/> Serving U.S. healthcare organizations</p>
+        </div>
+        <button type="button" className="button secondary" onClick={copyEmail}>Copy email address</button>
+        <p role="status">{copyStatus}</p>
+        {manualCopy && <label className="manual-copy">Email address for manual copying
+          <input type="text" readOnly value={email} onFocus={event=>event.currentTarget.select()}/>
+        </label>}
+      </div>
+      <section className="inquiry-area" id="inquiry" tabIndex={-1} aria-label="Consultation inquiry">
+        {consultationFormActive ? <ConsultationForm search={search} onAccepted={onAccepted}/> :
+          <div className="consult-card">
+            <h2>Request a free consultation</h2>
+            <p>Tell us about your organization and the support you need.</p>
+            {(service || model) && <dl className="inquiry-selection">
+              {service && <div><dt>Service</dt><dd>{service[1]}</dd></div>}
+              {model && <div><dt>Pricing model</dt><dd>{model[1]}</dd></div>}
+            </dl>}
+            <p className="notice">Business inquiries only. Please do not share patient names, claim numbers, medical records or other patient information.</p>
+            <Link className="button" href={'mailto:'+email+'?subject='+encodeURIComponent(subject)}>Open email app</Link>
+            <p className="email-instructions">Review the draft in your email app and send it when you’re ready. You can also call <a href={tel}>{phone}</a>.</p>
+            <Link href="/privacy">Read the privacy draft</Link>
+          </div>}
+      </section>
+      <div className="inquiry-next">
+        <h2>What happens next?</h2>
+        <ol className="timeline">{inquirySteps.map((step,i) => <li key={step}>
+          <span className="step-dot" aria-hidden="true">{i+1}</span><strong>{step}</strong>
+        </li>)}</ol>
+      </div>
+    </div>
+    <section className="subsection contact-faq"><h2>Consultation questions</h2><FAQ items={contactQuestions}/></section>
+  </>;
+}
+
+function Thanks({received}) {
+  return <>
+    {received
+      ? <p>We’ve received your inquiry. Our team will review your requirements and contact you to discuss next steps.</p>
+      : <p>To start a consultation, visit the <a href="/contact">contact page</a> or call our team.</p>}
+    <div className="actions"><Link href="/">Return home</Link><Link href="/services">Explore services</Link><a className="button" href={tel}>Call our team</a></div>
+  </>;
 }
 function DataHandling(){
   return <><p className="lede">This public site accepts business inquiries only. Please keep patient information out of your email and first conversation.</p><h2>Confirm these details before work begins</h2><ul className="spaced">{[
@@ -234,7 +291,7 @@ function DataHandling(){
   ].map(item=><li key={item}>{item}</li>)}</ul><Link href="/contact">Discuss onboarding</Link></>;
 }
 function Policy({terms}){
-  return <div className="prose"><p className="badge">Preview draft · pending owner and legal review</p>{terms?<><h2>Informational use</h2><p>This site provides business information about OneClearRCM Private Limited and examples of administrative billing work. It does not provide patient care advice or guarantee coverage, authorization, reimbursement or collections.</p><h2>Service agreements</h2><p>Any service scope, pricing, access or responsibilities require a separate agreement. Use the public contact options for business inquiries only and do not send patient information.</p></>:<><h2>Business inquiries</h2><p>OneClearRCM Private Limited uses business details you choose to share by phone or email to discuss scope and next steps. This site does not collect submissions through a web form or store inquiry details in the browser.</p><h2>Hosting and email</h2><p>Netlify hosts the website and processes web requests to serve pages. Email links open your email application. The copy button copies only our public email address to your device clipboard. Your email provider and the recipient’s email service handle messages you send. Keep patient information out of business inquiries.</p></>}<h2>Contact OneClearRCM</h2><p>Mohali, Punjab, India</p><div className="contacts"><Contacts/></div></div>;
+  return <div className="prose"><p className="badge">Preview draft · pending owner and legal review</p>{terms?<><h2>Informational use</h2><p>This site provides business information about OneClearRCM Private Limited and examples of administrative billing work. It does not provide patient care advice or guarantee coverage, authorization, reimbursement or collections.</p><h2>Service agreements</h2><p>Any service scope, pricing, access or responsibilities require a separate agreement. Use the public contact options for business inquiries only and do not send patient information.</p></>:<><h2>Business inquiries</h2><p>OneClearRCM Private Limited uses business details you choose to share by phone or email to discuss scope and next steps. {consultationFormActive ? 'If you submit the inquiry form, Netlify processes and stores the contact details, organization information, service preferences and acknowledgement you provide so we can respond. Authorized OneClearRCM staff can review submissions in Netlify.' : 'This site does not collect submissions through a web form or store inquiry details in the browser.'}</p><h2>Hosting and email</h2><p>Netlify hosts the website and processes web requests to serve pages. Email links open your email application. The copy button copies only our public email address to your device clipboard. Your email provider and the recipient’s email service handle messages you send. Keep patient information out of business inquiries.</p></>}<h2>Contact OneClearRCM</h2><p>Mohali, Punjab, India</p><div className="contacts"><Contacts/></div></div>;
 }
 function Print(){return <button className="button print-button" onClick={()=>window.print()}>Print / Save PDF</button>;}
 const denialItems = ['Review the payer reason.','Check dates and supporting documentation.','Identify missing inputs.','Choose a permitted action.','Assign an owner and follow-up date.','Review recurring causes.'];
@@ -255,7 +312,8 @@ const pages = {
   '/why-choose-us':['How we work with your billing team','See how OneClearRCM scopes work queues, escalation rules, onboarding and progress reviews.',How],
   '/pricing':['Choose a billing support model','Compare five billing support models and find an option to discuss based on your workload.',Pricing],
   '/about':['Meet OneClearRCM','Meet founder Chokkalingam D and learn how OneClearRCM supports U.S. billing teams from Mohali, India.',About],
-  '/contact':['Tell us where billing is slowing down.','Contact OneClearRCM by phone or email to discuss your medical billing workflow.',Contact],
+  '/contact':['Let’s discuss your revenue cycle needs',contactIntro,Contact],
+  '/thank-you':['Consultation inquiries','Contact OneClearRCM to discuss revenue cycle support.',Thanks],
   '/data-handling':['Before sharing patient information','Review agreements, access, exchange methods and offboarding before sharing patient information.',DataHandling],
   '/privacy':['Privacy','Read the preview privacy draft for OneClearRCM’s website and business inquiries.',Policy],
   '/terms':['Terms','Read the preview terms for OneClearRCM’s public website and informational resources.',()=> <Policy terms/>],
@@ -267,7 +325,7 @@ const pages = {
 };
 const notFound = ['Page not found','Find billing services, resources and contact details on OneClearRCM.',()=> <div className="actions"><Link href="/">Return home</Link><Link href="/services">Explore services</Link><Link href="/contact">Contact us</Link></div>];
 export const paths = Object.keys(pages);
-export const isDraft = path => ['/privacy','/terms','/404'].includes(path);
+export const isDraft = path => ['/privacy','/terms','/thank-you','/404'].includes(path);
 export function metadata(path){
   const [heading,description] = pages[path]||notFound;
   const title = heading.replace(/\.$/,'')+' | OneClearRCM';
@@ -278,9 +336,26 @@ export function metadata(path){
   ]}:null;
   return {title,description,url,schema};
 }
-export default function App({path='/',search=''}) {
+export default function App({path: initialPath='/',search=''}) {
+  const [received,setReceived] = useState(false);
+  const path = received ? '/thank-you' : initialPath;
+
+  useEffect(() => {
+    if (!received) return;
+    const goBack = () => setReceived(false);
+    window.addEventListener('popstate',goBack,{once:true});
+    document.getElementById('main').focus();
+    window.scrollTo(0,0);
+    return () => window.removeEventListener('popstate',goBack);
+  },[received]);
+
+  function showReceipt() {
+    window.history.pushState(null,'','/thank-you');
+    setReceived(true);
+  }
+
   const [title,,Page]=pages[path]||notFound;
   const activePath = pages[path] ? path : '/404';
   const parent = path.startsWith('/services/')?['Services','/services']:path.startsWith('/resources/')?['Resources','/resources']:null;
-  return <><a className="skip" href="#main">Skip to content</a><Header path={activePath}/><main id="main" tabIndex={-1}>{path==='/'?<Home/>:<><section className="page-hero"><div className="wrap">{parent&&<nav className="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href={parent[1]}>{parent[0]}</a></nav>}<h1>{title}</h1></div></section><Section><Page search={search}/></Section></>}</main><Footer/></>;
+  return <><a className="skip" href="#main">Skip to content</a><Header path={activePath}/><main id="main" tabIndex={-1}>{path==='/'?<Home/>:<><section className={'page-hero'+(path==='/contact'?' contact-banner':'')}>{path==='/contact'&&<svg className="contact-line" viewBox="0 0 440 140" aria-hidden="true"><path d="M0 125h125V83h108V44h135l17 16 32-33"/></svg>}<div className="wrap">{parent&&<nav className="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href={parent[1]}>{parent[0]}</a></nav>}<h1>{received ? 'Thank you for contacting OneClearRCM!' : title}</h1>{path==='/contact'&&<p>{contactIntro}</p>}</div></section><Section tone={path==='/contact'?'contact-body':''}><Page search={search} received={received} onAccepted={showReceipt}/></Section></>}</main><Footer/></>;
 }

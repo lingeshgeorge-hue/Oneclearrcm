@@ -32,7 +32,10 @@ export function staticPages() {
           format: 'esm',
           packages: 'external',
         });
-        const { default: App, paths, metadata, isDraft } = await import(pathToFileURL(renderer).href);
+        const { default: App, paths, metadata, isDraft, ConsultationDefinition } = await import(pathToFileURL(renderer).href);
+        const form = renderToString(React.createElement(ConsultationDefinition));
+        await writeFile(resolve(output,'__consultation.html'),
+          '<!doctype html><html lang="en"><head><meta name="robots" content="noindex, nofollow"><title>OneClearRCM</title></head><body>'+form+'</body></html>');
         await Promise.all([...paths, '/404'].map(async path => {
           const { title, description, url, schema } = metadata(path);
           const head = [
